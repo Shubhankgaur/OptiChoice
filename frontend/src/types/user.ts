@@ -2,6 +2,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  hasPassword: boolean;
   createdAt: string;
   dateOfBirth: string | null;
   gender: string | null;

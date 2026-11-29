@@ -10,7 +10,7 @@ interface AuthContextValue {
   loginWithGoogle: (credential: string) => Promise<void>;
   updateProfile: (profile: ProfileUpdate) => Promise<void>;
   changePassword: (p: { currentPassword: string; newPassword: string }) => Promise<void>;
-  deleteAccount: (password: string) => Promise<void>;
+  deleteAccount: (password?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (p: { currentPassword: string; newPassword: string }) => authService.changePassword(p),
     [],
   );
-  const deleteAccount = useCallback(async (password: string) => {
+  const deleteAccount = useCallback(async (password?: string) => {
     await authService.deleteAccount(password);
     setUser(null);
   }, []);
