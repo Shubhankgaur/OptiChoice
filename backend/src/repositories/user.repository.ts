@@ -5,6 +5,7 @@ export interface AuthUser {
   name: string;
   email: string;
   hasPassword: boolean;
+  isGoogleLinked: boolean;
   createdAt: string;
   dateOfBirth: string | null;
   gender: string | null;
@@ -19,7 +20,7 @@ export interface UserWithPassword extends AuthUser {
 
 export async function findUserByEmail(email: string): Promise<UserWithPassword | null> {
   const res = await pool.query(
-    `SELECT id, name, email, password_hash, created_at, email_verified_at, date_of_birth, gender, phone_number, location
+    `SELECT id, name, email, password_hash, google_sub, created_at, email_verified_at, date_of_birth, gender, phone_number, location
      FROM users WHERE email = $1`,
     [email]
   );
@@ -30,6 +31,7 @@ export async function findUserByEmail(email: string): Promise<UserWithPassword |
     name: user.name,
     email: user.email,
     hasPassword: !user.password_hash.startsWith("google$"),
+    isGoogleLinked: user.google_sub !== null,
     passwordHash: user.password_hash,
     emailVerifiedAt: user.email_verified_at,
     dateOfBirth: user.date_of_birth,
@@ -42,7 +44,7 @@ export async function findUserByEmail(email: string): Promise<UserWithPassword |
 
 export async function findUserById(id: string): Promise<UserWithPassword | null> {
   const res = await pool.query(
-    `SELECT id, name, email, password_hash, created_at, email_verified_at, date_of_birth, gender, phone_number, location
+    `SELECT id, name, email, password_hash, google_sub, created_at, email_verified_at, date_of_birth, gender, phone_number, location
      FROM users WHERE id = $1`,
     [id]
   );
@@ -53,6 +55,7 @@ export async function findUserById(id: string): Promise<UserWithPassword | null>
     name: user.name,
     email: user.email,
     hasPassword: !user.password_hash.startsWith("google$"),
+    isGoogleLinked: user.google_sub !== null,
     passwordHash: user.password_hash,
     emailVerifiedAt: user.email_verified_at,
     dateOfBirth: user.date_of_birth,
@@ -71,7 +74,7 @@ export async function updateUserProfile(
     `UPDATE users
      SET name = $1, date_of_birth = $2, gender = $3, phone_number = $4, location = $5
      WHERE id = $6
-     RETURNING id, name, email, password_hash, created_at, date_of_birth, gender, phone_number, location`,
+     RETURNING id, name, email, password_hash, google_sub, created_at, date_of_birth, gender, phone_number, location`,
     [profile.name, profile.dateOfBirth, profile.gender, profile.phoneNumber, profile.location, id]
   );
   if (res.rows.length === 0) return null;
@@ -81,6 +84,7 @@ export async function updateUserProfile(
     name: user.name,
     email: user.email,
     hasPassword: !user.password_hash.startsWith("google$"),
+    isGoogleLinked: user.google_sub !== null,
     createdAt: user.created_at,
     dateOfBirth: user.date_of_birth,
     gender: user.gender,
@@ -175,12 +179,12 @@ export async function createEmailVerificationToken(userId: string, tokenHash: st
 
 export async function findUnverifiedUserByEmail(email: string): Promise<AuthUser | null> {
   const res = await pool.query(
-    "SELECT id, name, email, created_at FROM users WHERE email = $1 AND email_verified_at IS NULL",
+    "SELECT id, name, email, google_sub, created_at FROM users WHERE email = $1 AND email_verified_at IS NULL",
     [email]
   );
   if (res.rows.length === 0) return null;
   const user = res.rows[0];
-  return { id: user.id, name: user.name, email: user.email, hasPassword: true, createdAt: user.created_at, dateOfBirth: null, gender: null, phoneNumber: null, location: null };
+  return { id: user.id, name: user.name, email: user.email, hasPassword: true, isGoogleLinked: user.google_sub !== null, createdAt: user.created_at, dateOfBirth: null, gender: null, phoneNumber: null, location: null };
 }
 
 export async function verifyUserEmail(tokenHash: string, now: string): Promise<boolean> {
@@ -218,7 +222,7 @@ export async function createUserAndClaimLegacyData(user: UserWithPassword): Prom
     await client.query("UPDATE decisions SET user_id = $1 WHERE user_id IS NULL", [user.id]);
     await client.query("UPDATE decision_drafts SET user_id = $1 WHERE user_id IS NULL", [user.id]);
     await client.query("COMMIT");
-    return { id: user.id, name: user.name, email: user.email, hasPassword: true, createdAt: user.createdAt, dateOfBirth: null, gender: null, phoneNumber: null, location: null };
+    return { id: user.id, name: user.name, email: user.email, hasPassword: true, isGoogleLinked: false, createdAt: user.createdAt, dateOfBirth: null, gender: null, phoneNumber: null, location: null };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -273,6 +277,7 @@ export async function findOrCreateGoogleUser(user: {
       name: row.name,
       email: row.email,
       hasPassword: false,
+      isGoogleLinked: true,
       createdAt: row.created_at,
       dateOfBirth: row.date_of_birth,
       gender: row.gender,
@@ -299,7 +304,7 @@ export async function createSession(tokenHash: string, userId: string, createdAt
 
 export async function findUserForSession(tokenHash: string, now: string): Promise<AuthUser | null> {
   const res = await pool.query(
-    `SELECT users.id, users.name, users.email, users.password_hash, users.created_at, users.date_of_birth, users.gender, users.phone_number, users.location
+    `SELECT users.id, users.name, users.email, users.password_hash, users.google_sub, users.created_at, users.date_of_birth, users.gender, users.phone_number, users.location
      FROM user_sessions JOIN users ON users.id = user_sessions.user_id
      WHERE user_sessions.token_hash = $1 AND user_sessions.expires_at > $2`,
     [tokenHash, now]
@@ -311,6 +316,7 @@ export async function findUserForSession(tokenHash: string, now: string): Promis
     name: user.name,
     email: user.email,
     hasPassword: !user.password_hash.startsWith("google$"),
+    isGoogleLinked: user.google_sub !== null,
     createdAt: user.created_at,
     dateOfBirth: user.date_of_birth,
     gender: user.gender,

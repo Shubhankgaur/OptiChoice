@@ -58,6 +58,7 @@ export async function registerController(request: Request, response: Response, n
       name: parsed.data.name,
       email: parsed.data.email,
       hasPassword: true,
+      isGoogleLinked: false,
       passwordHash: await hashPassword(parsed.data.password),
       emailVerifiedAt: createdAt,
       dateOfBirth: null,
@@ -78,7 +79,7 @@ export async function registerController(request: Request, response: Response, n
   try {
     const session = await issueSession(user.id);
     response.status(201).json({
-      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
+      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, isGoogleLinked: user.isGoogleLinked, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
       ...session,
     });
   } catch (error) {
@@ -101,7 +102,7 @@ export async function loginController(request: Request, response: Response, next
     }
     const session = await issueSession(user.id);
     response.status(200).json({
-      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
+      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, isGoogleLinked: user.isGoogleLinked, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
       ...session,
     });
   } catch (error) {
@@ -282,7 +283,7 @@ export async function deleteAccountController(request: Request, response: Respon
   }
   try {
     const user = await findUserById(userId);
-    if (user?.hasPassword && (!parsed.data.password || !(await verifyPassword(parsed.data.password, user.passwordHash)))) {
+    if (user?.hasPassword && !user.isGoogleLinked && (!parsed.data.password || !(await verifyPassword(parsed.data.password, user.passwordHash)))) {
       response.status(400).json({ error: { code: "PASSWORD_INCORRECT", message: "Your password is incorrect. Your account has not been deleted." } });
       return;
     }

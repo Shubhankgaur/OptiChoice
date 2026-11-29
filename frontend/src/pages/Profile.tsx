@@ -111,7 +111,7 @@ export default function Profile() {
     setDeleteError(null);
     setDeleting(true);
     try {
-      await deleteAccount(user?.hasPassword ? deletePassword : undefined);
+      await deleteAccount(user?.hasPassword && !user.isGoogleLinked ? deletePassword : undefined);
       setDeleteOpen(false);
       navigate({ to: "/login" });
     } catch (error) {
@@ -176,7 +176,7 @@ export default function Profile() {
               </form>
             </section>
 
-            {user?.hasPassword && <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="security-title">
+            {!user?.isGoogleLinked && user?.hasPassword && <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="security-title">
               <div className="mb-6 flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-soft text-primary"><KeyRound className="h-5 w-5" /></span>
                 <div><h2 id="security-title" className="font-semibold">Change password</h2><p className="text-sm text-muted-foreground">Choose a password you haven’t used for this account before.</p></div>
@@ -217,7 +217,7 @@ export default function Profile() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <div className="space-y-2">
-                    {user?.hasPassword ? (
+                    {user?.hasPassword && !user.isGoogleLinked ? (
                       <Field id="delete-account-password" label="Enter your password to confirm">
                         <Input id="delete-account-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeleteError(null); }} />
                       </Field>
@@ -228,7 +228,7 @@ export default function Profile() {
                   </div>
                   <AlertDialogFooter>
                     <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={confirmDeleteAccount} disabled={(user?.hasPassword && !deletePassword) || deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    <AlertDialogAction onClick={confirmDeleteAccount} disabled={(user?.hasPassword && !user.isGoogleLinked && !deletePassword) || deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                       {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> Deleting…</> : "Permanently delete"}
                     </AlertDialogAction>
                   </AlertDialogFooter>

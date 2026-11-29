@@ -3,6 +3,7 @@ export interface User {
   name: string;
   email: string;
   hasPassword: boolean;
+  isGoogleLinked: boolean;
   createdAt: string;
   dateOfBirth: string | null;
   gender: string | null;
