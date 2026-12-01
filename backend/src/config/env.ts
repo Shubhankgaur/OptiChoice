@@ -11,9 +11,15 @@ const frontendOrigins = (process.env.FRONTEND_ORIGIN ?? defaultFrontendOrigins.j
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const isProduction = process.env.NODE_ENV === "production";
+const appBaseUrl = process.env.APP_BASE_URL?.trim() ||
+  (isProduction ? process.env.FRONTEND_ORIGIN?.split(",")[0]?.trim() : "http://localhost:8081");
 
 if (frontendOrigins.length === 0) {
   throw new Error("FRONTEND_ORIGIN must contain at least one allowed origin.");
+}
+if (!appBaseUrl) {
+  throw new Error("Set APP_BASE_URL or FRONTEND_ORIGIN to the deployed frontend URL in production.");
 }
 
 const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
@@ -31,7 +37,7 @@ export const env = {
   port,
   frontendOrigins,
   databaseUrl: process.env.DATABASE_URL?.trim() || "",
-  appBaseUrl: process.env.APP_BASE_URL ?? "http://localhost:8081",
+  appBaseUrl,
   smtpUser: process.env.SMTP_USER?.trim() || undefined,
   smtpAppPassword: process.env.SMTP_APP_PASSWORD?.replace(/\s/g, "") || undefined,
   smtpFrom: process.env.SMTP_FROM?.trim() || undefined,
@@ -43,5 +49,5 @@ export const env = {
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
   geminiModel,
   geminiFallbackModel,
-  isProduction: process.env.NODE_ENV === "production",
+  isProduction,
 };
