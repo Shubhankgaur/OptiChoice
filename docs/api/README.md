@@ -5,10 +5,10 @@ The Express app is in `backend/src/`. Routes are mounted under `/api`, with shar
 | Method | Path | Status | Purpose |
 | --- | --- | --- | --- |
 | GET | `/api/health` | Implemented | Confirms the API process is responding |
-| POST | `/api/auth/register` | Implemented | Creates an account and sends an email verification link |
+| POST | `/api/auth/register` | Implemented | Creates an account and starts a session without requiring email verification |
 | POST | `/api/auth/login` | Implemented | Verifies credentials and starts a session |
-| POST | `/api/auth/verify-email` | Implemented | Confirms an email address using a one time verification token |
-| POST | `/api/auth/resend-verification` | Implemented | Sends a fresh verification link without revealing account status |
+| POST | `/api/auth/verify-email` | Implemented | Optionally confirms an email address using a one-time verification token |
+| POST | `/api/auth/resend-verification` | Implemented | Sends a fresh optional verification link without revealing account status |
 | POST | `/api/auth/forgot-password` | Implemented | Issues a short lived password reset link without revealing whether an email is registered |
 | POST | `/api/auth/reset-password` | Implemented | Changes the password using a valid one time reset token and revokes all sessions |
 | GET | `/api/auth/me` | Implemented | Returns the signed-in account |

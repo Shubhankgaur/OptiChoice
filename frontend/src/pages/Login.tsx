@@ -58,7 +58,6 @@ export default function Login() {
             </button>
           </div>
         </Field>
-        <p className="-mt-2 text-right text-xs text-muted-foreground">Need to verify your email? <Link to="/verify-email" search={{ token: "" }} className="font-medium text-primary hover:underline">Resend link</Link></p>
         <Button type="submit" className="w-full" disabled={!valid || loading}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" />} Log in
         </Button>
