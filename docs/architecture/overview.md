@@ -3,7 +3,7 @@
 OptiChoice is organized around four boundaries:
 
 1. **Frontend** (`frontend/`) collects a decision and displays results. It sends the original evaluation to the API; What-If previews recalculate in the browser for an immediate response.
-2. **Backend API** (`backend/`) validates requests, provides account sessions, scopes decisions and drafts to their owner, and saves data to SQLite. Evaluation requests call the deterministic decision engine before storing the result.
+2. **Backend API** (`backend/`) validates requests, provides account sessions, scopes decisions and drafts to their owner, and saves data to PostgreSQL (Neon). Evaluation requests call the deterministic decision engine before storing the result.
 3. **Decision engine** (`decision-engine/`) is deterministic. It calculates rankings and score contributions from validated inputs. It does not call an AI model.
 4. **AI explanation layer** (`ai/`) is planned to receive a calculated result and supporting context. It will explain results without changing them.
 
