@@ -26,10 +26,10 @@ export default function VerifyEmail({ token }: { token: string }) {
   }
 
   return (
-    <AuthShell title={verified ? "Email verified" : "Verify your email"} subtitle={verified ? "Your account is ready." : "Confirm your email address to finish creating your account."} footer={null}>
+    <AuthShell title={verified ? "Email verified" : "Verify your email"} subtitle={verified ? "Your email address is verified." : "Email verification is optional."} footer={null}>
       {verified ? (
         <div className="space-y-4 text-sm" role="status">
-          <p className="font-medium">Your email is verified. You can now log in to OptiChoice.</p>
+          <p className="font-medium">Your email address has been verified.</p>
           <Button asChild className="w-full"><Link to="/login">Go to log in</Link></Button>
         </div>
       ) : (

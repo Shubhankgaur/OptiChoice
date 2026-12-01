@@ -9,7 +9,7 @@ OptiChoice helps a user compare options against priorities they choose. It calcu
 ## Current structure and ownership areas
 
 - `frontend/` — React + TypeScript website: account flows, dashboard, profile, history, decision wizard, comparisons, and results.
-- `backend/` — Express + TypeScript API: authentication, email verification and password recovery, user profile/account handling, decisions/drafts, product lookup, PostgreSQL (Neon) persistence, validation, and API routes.
+- `backend/` — Express + TypeScript API: authentication, optional email verification, password recovery, user profile/account handling, decisions/drafts, product lookup, PostgreSQL (Neon) persistence, validation, and API routes.
 - `decision-engine/` — deterministic scoring, normalization, rankings, and score breakdowns.
 - `ai/` — planning documentation only; the AI explanation feature has not been implemented or connected.
 - `docs/` — architecture, API, database, and project documentation.
@@ -18,7 +18,7 @@ These are technical areas, not proof that four different people authored the cur
 
 ## What is implemented
 
-- Account registration, email verification, sign-in, password reset, profile updates, password changes, and account deletion.
+- Account registration, optional email verification, sign-in, password reset, profile updates, password changes, and account deletion.
 - Authenticated dashboard, decision history, and saved drafts. Drafts save progress, can be resumed, and saved decisions/drafts can be deleted.
 - A multi-step decision flow for entering a decision, alternatives, criteria, weights, and values, then reviewing/evaluating it.
 - Relative numeric scoring: values are normalized per criterion from 0–100 (respecting higher-is-better or lower-is-better), then combined using the user's weights. Results show rankings and per-criterion contributions. What-If weights recalculate in the browser.
@@ -58,7 +58,7 @@ npm run dev
 
 The frontend is configured for `http://localhost:8081` and proxies `/api` to the backend at `http://127.0.0.1:3001`. Use the URL printed by Vite if the local configuration differs. The backend connects to PostgreSQL (Neon) via `DATABASE_URL` in `backend/.env`.
 
-For laptop search, put a personal SerpApi key in `backend/.env` as `SERPAPI_API_KEY=...`. Keep it private; never put real credentials in `.env.example`, source code, commits, screenshots, or ChatGPT prompts. Local email verification/password reset can print links in the backend terminal; real sending needs Resend configuration in `backend/.env`.
+For laptop search, put a personal SerpApi key in `backend/.env` as `SERPAPI_API_KEY=...`. Keep it private; never put real credentials in `.env.example`, source code, commits, screenshots, or ChatGPT prompts. Email/password accounts no longer require email verification. In local development, password-reset links can be printed in the backend terminal; real password-reset delivery uses Gmail SMTP configured in `backend/.env`.
 
 ## Suggested way to collaborate
 
