@@ -57,6 +57,8 @@ export async function registerController(request: Request, response: Response, n
       id: randomUUID(),
       name: parsed.data.name,
       email: parsed.data.email,
+      hasPassword: true,
+      isGoogleLinked: false,
       passwordHash: await hashPassword(parsed.data.password),
       emailVerifiedAt: null,
       dateOfBirth: null,
@@ -75,8 +77,11 @@ export async function registerController(request: Request, response: Response, n
   }
 
   try {
-    const emailSent = await issueVerification(user);
-    response.status(201).json({ verificationRequired: true, emailSent });
+    const session = await issueSession(user.id);
+    response.status(201).json({
+      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, isGoogleLinked: user.isGoogleLinked, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
+      ...session,
+    });
   } catch (error) {
     console.error("Verification email delivery failed.", error instanceof Error ? error.message : "Unknown email delivery error.");
     response.status(503).json({ error: { code: "EMAIL_DELIVERY_FAILED", message: "Your account was created, but we couldn't send the verification email. Check the Gmail SMTP settings, then request another verification link." } });
@@ -102,7 +107,7 @@ export async function loginController(request: Request, response: Response, next
     }
     const session = await issueSession(user.id);
     response.status(200).json({
-      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
+      user: { id: user.id, name: user.name, email: user.email, hasPassword: user.hasPassword, isGoogleLinked: user.isGoogleLinked, createdAt: user.createdAt, dateOfBirth: user.dateOfBirth, gender: user.gender, phoneNumber: user.phoneNumber, location: user.location },
       ...session,
     });
   } catch (error) {
@@ -254,6 +259,10 @@ export async function changePasswordController(request: Request, response: Respo
 
   try {
     const user = await findUserById(userId);
+    if (!user?.hasPassword) {
+      response.status(400).json({ error: { code: "PASSWORD_NOT_AVAILABLE", message: "This Google account does not have a local password." } });
+      return;
+    }
     if (!user || !(await verifyPassword(parsed.data.currentPassword, user.passwordHash))) {
       response.status(400).json({ error: { code: "CURRENT_PASSWORD_INCORRECT", message: "Your current password is incorrect." } });
       return;
@@ -279,7 +288,7 @@ export async function deleteAccountController(request: Request, response: Respon
   }
   try {
     const user = await findUserById(userId);
-    if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+    if (user?.hasPassword && !user.isGoogleLinked && (!parsed.data.password || !(await verifyPassword(parsed.data.password, user.passwordHash)))) {
       response.status(400).json({ error: { code: "PASSWORD_INCORRECT", message: "Your password is incorrect. Your account has not been deleted." } });
       return;
     }

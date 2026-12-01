@@ -98,7 +98,7 @@ export const authService = {
       body: JSON.stringify(payload),
     });
   },
-  async deleteAccount(password: string): Promise<void> {
+  async deleteAccount(password?: string): Promise<void> {
     await request<void>("/auth/account", {
       method: "DELETE",
       body: JSON.stringify({ password }),

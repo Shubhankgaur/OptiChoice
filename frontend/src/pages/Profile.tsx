@@ -111,7 +111,7 @@ export default function Profile() {
     setDeleteError(null);
     setDeleting(true);
     try {
-      await deleteAccount(deletePassword);
+      await deleteAccount(user?.hasPassword && !user.isGoogleLinked ? deletePassword : undefined);
       setDeleteOpen(false);
       navigate({ to: "/login" });
     } catch (error) {
@@ -129,7 +129,7 @@ export default function Profile() {
           <div className="mb-7">
             <p className="eyebrow">YOUR ACCOUNT</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Profile and security</h1>
-            <p className="mt-2 text-muted-foreground">Manage your account details and password.</p>
+            <p className="mt-2 text-muted-foreground">Manage your account details and security.</p>
           </div>
 
           <div className="space-y-5">
@@ -176,7 +176,7 @@ export default function Profile() {
               </form>
             </section>
 
-            <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="security-title">
+            {!user?.isGoogleLinked && user?.hasPassword && <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="security-title">
               <div className="mb-6 flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-soft text-primary"><KeyRound className="h-5 w-5" /></span>
                 <div><h2 id="security-title" className="font-semibold">Change password</h2><p className="text-sm text-muted-foreground">Choose a password you haven’t used for this account before.</p></div>
@@ -198,7 +198,7 @@ export default function Profile() {
                 {passwordSaved && <p role="status" className="text-sm font-medium text-success">Password changed. Your other sessions have been signed out.</p>}
                 <div className="flex justify-end"><Button type="submit" disabled={passwordSaving || !currentPassword || !newPassword || !confirmPassword}>{passwordSaving ? <><Loader2 className="h-4 w-4 animate-spin" /> Updating…</> : "Update password"}</Button></div>
               </form>
-            </section>
+            </section>}
 
             <section className="rounded-2xl border border-destructive/30 bg-card p-5 shadow-sm sm:p-7" aria-labelledby="delete-account-title">
               <div className="mb-4 flex items-center gap-3">
@@ -217,14 +217,18 @@ export default function Profile() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <div className="space-y-2">
-                    <Field id="delete-account-password" label="Enter your password to confirm">
-                      <Input id="delete-account-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeleteError(null); }} />
-                    </Field>
+                    {user?.hasPassword && !user.isGoogleLinked ? (
+                      <Field id="delete-account-password" label="Enter your password to confirm">
+                        <Input id="delete-account-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => { setDeletePassword(event.target.value); setDeleteError(null); }} />
+                      </Field>
+                    ) : (
+                      <p className="rounded-lg bg-background px-3 py-2 text-sm text-muted-foreground">This account uses Google sign-in, so no local password is required.</p>
+                    )}
                     {deleteError && <ErrorState message={deleteError} />}
                   </div>
                   <AlertDialogFooter>
                     <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={confirmDeleteAccount} disabled={!deletePassword || deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    <AlertDialogAction onClick={confirmDeleteAccount} disabled={(user?.hasPassword && !user.isGoogleLinked && !deletePassword) || deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                       {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> Deleting…</> : "Permanently delete"}
                     </AlertDialogAction>
                   </AlertDialogFooter>
