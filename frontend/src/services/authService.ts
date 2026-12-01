@@ -50,12 +50,12 @@ export const authService = {
     });
     return persistSession(session);
   },
-  async register(payload: RegisterPayload): Promise<User> {
-    const session = await request<AuthResponse>("/auth/register", {
+  async register(payload: RegisterPayload): Promise<boolean> {
+    const { emailSent } = await request<{ verificationRequired: boolean; emailSent: boolean }>("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    return persistSession(session);
+    return emailSent;
   },
   async resendVerification(email: string): Promise<boolean> {
     const { emailSent } = await request<{ message: string; emailSent: boolean }>("/auth/resend-verification", {
